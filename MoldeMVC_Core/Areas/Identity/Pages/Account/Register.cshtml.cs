@@ -1,4 +1,4 @@
-// Licensed to the .NET Foundation under one or more agreements.
+﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
@@ -29,9 +29,11 @@ using MoldeMVC_Core.Models;
 
 namespace MoldeMVC_Core.Areas.Identity.Pages.Account
 {
-    //******************** Solo root (SuperAdmin) registra nuevos clientes o proveedores ********************
-    [Authorize(Roles = "SuperAdmin")]
-    //*******************************************************************************************************
+    //******************** Registrarse ********************
+    // - Sin sesión: cualquiera se registra con el formulario o con Microsoft / GitHub (login federado)
+    // - Con sesión: solo root (SuperAdmin) registra nuevos clientes o nuevos proveedores
+    [AllowAnonymous]
+    //*****************************************************
     public class RegisterModel : PageModel
     {
         private readonly SignInManager<IdentityUser> _signInManager;
@@ -95,6 +97,11 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
         public SelectList ListaRoles { get; set; }
         //***********************************************************************************************
 
+        //******************** Ciudades permitidas (los proveedores solo trabajan en estas) ******************
+        private static readonly string[] Ciudades = { "Quito", "Guayaquil", "Cuenca" };
+        public SelectList ListaCiudades { get; set; }
+        //****************************************************************************************************
+
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
         ///     directly from your code. This API may change or be removed in future releases.
@@ -139,21 +146,41 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
             [Display(Name = "Rol")]
             public string Rol { get; set; }
             //********************************************************************************
+
+            //******************** Ciudad (obligatoria para Proveedor) ******************
+            [Display(Name = "Ciudad")]
+            public string Ciudad { get; set; }
+            //***************************************************************************
         }
 
 
-        public async Task OnGetAsync(string returnUrl = null)
+        public async Task<IActionResult> OnGetAsync(string returnUrl = null)
         {
+            //******************** Con sesión, solo root puede entrar aquí ********************
+            if (User.Identity?.IsAuthenticated == true && !User.IsInRole("SuperAdmin"))
+            {
+                return Forbid();
+            }
+            //*********************************************************************************
+
             ReturnUrl = returnUrl;
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
             //******************** Se cargan los roles para la lista desplegable ******************
             await CargarRoles();
             //*************************************************************************************
+            return Page();
         }
 
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
+            //******************** Con sesión, solo root puede registrar (sin sesión cualquiera se registra) ********************
+            if (User.Identity?.IsAuthenticated == true && !User.IsInRole("SuperAdmin"))
+            {
+                return Forbid();
+            }
+            //******************************************************************************************************************
+
             returnUrl ??= Url.Content("~/");
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
@@ -166,6 +193,13 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
                 ModelState.AddModelError("Input.Rol", "Seleccione un rol válido.");
             }
             //**********************************************************
+
+            //******************** Validación de la ciudad para el Proveedor ******************
+            if (Input.Rol == "Proveedor" && !Ciudades.Contains(Input.Ciudad))
+            {
+                ModelState.AddModelError("Input.Ciudad", "El proveedor debe ser de Quito, Guayaquil o Cuenca.");
+            }
+            //*********************************************************************************
 
             if (ModelState.IsValid)
             {
@@ -193,13 +227,30 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
                         {
                             var cliente = new Cliente
                             {
-                                Nombre = Input.UserName,
+                                Nombre = Input.UserName.Length > 50 ? Input.UserName.Substring(0, 50) : Input.UserName,
+                                Ciudad = Input.Ciudad,
                                 IdIdentity = user.Id
                             };
                             _context.Clientes.Add(cliente);
                             await _context.SaveChangesAsync();
                         }
                         //**********************************************************************************************
+
+                        //******************** Si es Proveedor se crea su registro en la tabla Proveedor ******************
+                        // El admin luego puede completar o corregir sus datos en PROVEEDORES -> Edit
+                        if (Input.Rol == "Proveedor")
+                        {
+                            var proveedor = new Proveedor
+                            {
+                                NombreProveedor = Input.UserName.Length > 32 ? Input.UserName.Substring(0, 32) : Input.UserName,
+                                Ciudad = Input.Ciudad,
+                                Estado = true,
+                                Email = Input.Email
+                            };
+                            _context.Proveedors.Add(proveedor);
+                            await _context.SaveChangesAsync();
+                        }
+                        //*************************************************************************************************
 
                         var userId = await _userManager.GetUserIdAsync(user);
                         var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -224,7 +275,16 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
                         //    return LocalRedirect(returnUrl);
                         //}
                         TempData["Exito"] = $"Usuario '{Input.UserName}' registrado correctamente con el rol {Input.Rol}.";
-                        return RedirectToPage();
+
+                        //******************** Si nadie está logueado se manda al Login para que ingrese ******************
+                        if (User.Identity?.IsAuthenticated != true)
+                        {
+                            return RedirectToPage("./Login");
+                        }
+                        //*************************************************************************************************
+                        //******************** root vuelve a la lista "Registrar usuarios" para ver al nuevo usuario ******************
+                        return RedirectToAction("Index", "Usuarios", new { area = "" });
+                        //*************************************************************************************************************
                         //*********************************************************************************************************
                     }
                     foreach (var error in result.Errors)
@@ -259,6 +319,10 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
                 .ToListAsync();
 
             ListaRoles = new SelectList(roles, seleccionado);
+
+            //******************** Lista de ciudades ******************
+            ListaCiudades = new SelectList(Ciudades, Input?.Ciudad);
+            //*********************************************************
         }
         //******************************************************************************************************
 

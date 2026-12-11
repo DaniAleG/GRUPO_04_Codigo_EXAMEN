@@ -1,22 +1,31 @@
 @{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        @* ******************** Home Page: solo se ve sin usuario logueado ******************** *@
-        <h1 class="display-4">Tienda Virtual</h1>
-        <p>DESARROLLO WEB PARA LA INTEGRACIÓN DE TECNOLOGÍAS</p>
-        <p>NRC: 36641</p>
-        <p>PAO: XXXXX</p>
-        <p>Estudiante(s): Camila Barrionuevo, Daniel Guevara</p>
-        <p>Grupo: N° 04</p>
-        @* *********************************************************************************** *@
-    }
-    else
-    {
-        <h1 class="display-4">Bienvenido</h1>
-        <p>Sesión iniciada como <strong>@User.Identity.Name</strong>.</p>
-    }
-</div>
+@if (User.Identity?.IsAuthenticated != true)
+{
+    @* ******************** Home Page: solo se ve sin usuario logueado (diseño del enunciado) ******************** *@
+    <img src="~/img/banner-tienda.svg" alt="Tienda Virtual: carrito de compras y ventas en línea" class="tv-banner mb-4" />
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body text-center py-4">
+            <h1 class="display-5 fw-bold text-primary mb-3">Tienda Virtual</h1>
+            <p class="mb-1 fw-semibold">DESARROLLO WEB PARA LA INTEGRACIÓN DE TECNOLOGÍAS</p>
+            <p class="mb-1">NRC: 36641</p>
+            <p class="mb-1">PAO: 202651</p>
+            <p class="mb-1">Estudiante(s): Camila Barrionuevo, Daniel Guevara</p>
+            <p class="mb-0">Grupo: N° 04</p>
+        </div>
+    </div>
+    @* ********************************************************************************************************** *@
+}
+else
+{
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-emoji-smile text-primary" style="font-size: 3rem;"></i>
+            <h1 class="display-5 fw-bold mt-2">Bienvenido</h1>
+            <p class="mb-0">Sesión iniciada como <strong>@User.Identity.Name</strong>.</p>
+        </div>
+    </div>
+}

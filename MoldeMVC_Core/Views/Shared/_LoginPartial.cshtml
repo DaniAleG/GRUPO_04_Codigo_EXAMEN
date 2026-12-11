@@ -2,12 +2,12 @@
 @inject SignInManager<IdentityUser> SignInManager
 @inject UserManager<IdentityUser> UserManager
 
-<ul class="navbar-nav">
+<ul class="navbar-nav align-items-center">
 @if (SignInManager.IsSignedIn(User))
 {
     @* ******************** PARTE DERECHA DEL NAVBAR: Hola UserName !!! ******************** *@
     <li class="nav-item">
-        <span class="nav-link text-dark">Hola @User.Identity?.Name !!!</span>
+        <span class="nav-link text-dark fw-semibold"><i class="bi bi-person-circle text-primary"></i> Hola @User.Identity?.Name !!!</span>
     </li>
     @* ************************************************************************************* *@
 
@@ -20,18 +20,18 @@
     <li class="nav-item">
         <form  class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
             @* ******************** Link Cerrar Sesión ******************** *@
-            <button  type="submit" class="nav-link btn btn-link text-dark">Cerrar Sesión</button>
+            <button  type="submit" class="nav-link btn btn-link text-danger"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</button>
             @* ************************************************************ *@
         </form>
     </li>
 }
 else
 {
-    @* ******************** Registro público desactivado ********************
+    @* ******************** Registro desactivado: solo root registra (desde su menú "Registrar") ********************
     <li class="nav-item">
         <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
     </li>
-    ********************************************************************** *@
+    ************************************************************************************************************* *@
     <li class="nav-item">
         <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
     </li>

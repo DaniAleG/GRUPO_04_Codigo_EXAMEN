@@ -1,0 +1,26 @@
+@model IList<Microsoft.AspNetCore.Authentication.AuthenticationScheme>
+@* ******************** Botones de Microsoft y GitHub (login federado) ********************
+   Model = lista de proveedores externos registrados en Program.cs
+   ViewData["ReturnUrl"] = a dónde volver después de entrar *@
+@if ((Model?.Count ?? 0) == 0)
+{
+    <p class="text-muted small mb-0">
+        No hay servicios externos configurados. Llene MicrosoftClientId / MicrosoftSecretId y
+        GitHubClientId / GitHubClientSecret en appsettings.json.
+    </p>
+}
+else
+{
+    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+        <div class="d-grid gap-2">
+            @foreach (var provider in Model!)
+            {
+                var clase = provider.Name == "GitHub" ? "btn-dark" : "btn-outline-primary";
+                var icono = provider.Name == "GitHub" ? "bi-github" : (provider.Name == "Microsoft" ? "bi-microsoft" : "bi-box-arrow-in-right");
+                <button type="submit" class="btn @clase" name="provider" value="@provider.Name" title="Entrar con su cuenta de @provider.DisplayName">
+                    <i class="bi @icono"></i> @provider.DisplayName
+                </button>
+            }
+        </div>
+    </form>
+}

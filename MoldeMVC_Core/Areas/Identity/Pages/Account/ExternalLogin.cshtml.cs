@@ -22,6 +22,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 //**************************************************************************
+//******************** Para crear el registro en la tabla Clientes ******************
+using MoldeMVC_Core.Data;
+using MoldeMVC_Core.Models;
+//***********************************************************************************
 
 namespace MoldeMVC_Core.Areas.Identity.Pages.Account
 {
@@ -39,14 +43,19 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
         private readonly RoleManager<IdentityRole> _roleManager;
         //**************************************************************************************
 
+        //******************** Contexto de la Tienda para crear el Cliente ******************
+        private readonly TiendaMvcNetCoreContext _context;
+        //***********************************************************************************
+
         public ExternalLoginModel(
             SignInManager<IdentityUser> signInManager,
             UserManager<IdentityUser> userManager,
             IUserStore<IdentityUser> userStore,
             ILogger<ExternalLoginModel> logger,
             IEmailSender emailSender,
-            //******************** Se inyecta el RoleManager ******************
-            RoleManager<IdentityRole> roleManager)
+            //******************** Se inyecta el RoleManager y el contexto de la Tienda ******************
+            RoleManager<IdentityRole> roleManager,
+            TiendaMvcNetCoreContext context)
         //*****************************************************************
         {
             _signInManager = signInManager;
@@ -57,6 +66,7 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
             _emailSender = emailSender;
             //******************** Se asigna el RoleManager ******************
             _roleManager = roleManager;
+            _context = context;
             //****************************************************************
         }
 
@@ -206,6 +216,21 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
                         //******************** Se asigna el rol escogido en la lista desplegable ******************
                         await _userManager.AddToRoleAsync(user, Input.Rol);
                         //*****************************************************************************************
+
+                        //******************** Si es Cliente se crea su registro en la tabla Clientes ******************
+                        // El admin luego completa sus datos (cédula, dirección, etc.) en CLIENTES -> Edit
+                        if (Input.Rol == "Cliente")
+                        {
+                            var nombre = Input.Email.Split('@')[0];
+                            var cliente = new Cliente
+                            {
+                                Nombre = nombre.Length > 50 ? nombre.Substring(0, 50) : nombre,
+                                IdIdentity = user.Id
+                            };
+                            _context.Clientes.Add(cliente);
+                            await _context.SaveChangesAsync();
+                        }
+                        //**********************************************************************************************
 
                         var userId = await _userManager.GetUserIdAsync(user);
                         var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);

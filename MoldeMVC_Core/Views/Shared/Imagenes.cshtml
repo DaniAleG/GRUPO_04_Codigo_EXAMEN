@@ -1,0 +1,18 @@
+@model MoldeMVC_Core.Models.Producto
+
+@* ******************** Vista parcial: foto del producto ********************
+   Las fotos están en wwwroot/img (leche.jpg, chocolate.jpg).
+   En la columna Imagen de la tabla Productos va solo el nombre del archivo.
+*************************************************************************** *@
+@{
+    // Si en la base se guardó con carpeta (ej: ~/Imagenes/leche.jpg) se toma solo el nombre del archivo
+    var archivo = string.IsNullOrWhiteSpace(Model.Imagen) ? "" : System.IO.Path.GetFileName(Model.Imagen.Trim().Replace('\\', '/'));
+}
+@if (!string.IsNullOrEmpty(archivo))
+{
+    <img src="~/img/@archivo" alt="Foto de @Model.NombreProducto" style="max-width: 200px;" />
+}
+else
+{
+    <span>No tiene foto</span>
+}

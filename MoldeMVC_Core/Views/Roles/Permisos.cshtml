@@ -1,0 +1,114 @@
+@model Microsoft.AspNetCore.Identity.IdentityRole
+
+@{
+    ViewData["Title"] = "Permisos Roles de Usuario";
+    var modulos = ViewBag.Modulos as List<string> ?? new List<string>();
+    var acciones = ViewBag.Acciones as List<string> ?? new List<string>();
+    var activos = ViewBag.PermisosActivos as List<string> ?? new List<string>();
+    var numero = 0;
+    // SuperAdmin, Proveedor y Cliente: accesos fijos según el enunciado (solo se ven)
+    bool soloLectura = (ViewBag.SoloLectura as bool?) ?? false;
+}
+
+@* ******************** Llave: dashboard del CRUD (switch ON/OFF) de CLIENTES, PROVEEDORES y PRODUCTOS ******************** *@
+<div class="container mt-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h2 class="fw-bold mb-0"><i class="bi bi-key-fill text-secondary"></i> Permisos Roles de Usuario</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none"><i class="bi bi-house-door-fill"></i> Inicio</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Roles Usuario</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Permisos</li>
+            </ol>
+        </nav>
+    </div>
+
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success rounded-3">@TempData["Exito"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3">@TempData["Error"]</div>
+    }
+
+    <form asp-action="Permisos" asp-route-id="@Model.Id" method="post">
+        <div class="card shadow-sm border-0 rounded-4 p-4">
+
+            <div class="alert alert-light border rounded-3 mb-4 fw-bold text-secondary">
+                <i class="bi bi-person-badge"></i> Rol: @Model.Name
+                @if (!soloLectura)
+                {
+                    <span class="fw-normal small ms-2">— haga clic en ON / OFF para activar o quitar cada acceso</span>
+                }
+            </div>
+
+            @* ******************** Accesos fijos según el enunciado ******************** *@
+            @if (soloLectura)
+            {
+                <div class="alert alert-warning rounded-3">
+                    <i class="bi bi-lock-fill"></i>
+                    Los accesos de este rol son fijos según el enunciado y no se pueden cambiar.
+                    @if (Model.Name == "Proveedor")
+                    {
+                        <span>El <strong>Proveedor</strong> solo puede LISTAR <strong>Proveedores</strong> y <strong>Productos</strong>.</span>
+                    }
+                    else if (Model.Name == "Cliente")
+                    {
+                        <span>El <strong>Cliente</strong> solo puede LISTAR <strong>Pedidos</strong>, <strong>PedidosItems</strong> y <strong>Productos</strong>.</span>
+                    }
+                    else
+                    {
+                        <span>root (<strong>SuperAdmin</strong>) solo modifica roles y registra clientes y proveedores.</span>
+                    }
+                </div>
+            }
+            @* ************************************************************************** *@
+
+            <div class="table-responsive">
+                <table class="table align-middle text-center mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th class="text-start">Módulo</th>
+                            @foreach (var accion in acciones)
+                            {
+                                <th>@accion</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var modulo in modulos)
+                        {
+                            numero++;
+                            <tr>
+                                <td class="text-muted">@numero</td>
+                                <td class="text-start fw-semibold">@MoldeMVC_Core.Models.ModulosSistema.ObtenerNombreMostrar(modulo).ToUpper()</td>
+                                @foreach (var accion in acciones)
+                                {
+                                    var clave = $"{modulo}.{accion}";
+                                    var idSwitch = $"p_{modulo}_{accion}";
+                                    <td>
+                                        @* El checkbox está oculto: el botón ON (verde) / OFF (gris) es su etiqueta *@
+                                        <input type="checkbox" class="btn-check" id="@idSwitch" name="permisos" value="@clave"
+                                               checked="@activos.Contains(clave)" disabled="@soloLectura" autocomplete="off" />
+                                        <label class="btn btn-sm btn-onoff" for="@idSwitch" title="@accion @modulo"></label>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2 mt-4">
+                @if (!soloLectura)
+                {
+                    <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-circle-fill"></i> Guardar</button>
+                }
+                <a asp-action="Index" class="btn btn-danger px-4"><i class="bi bi-x-circle-fill"></i> Salir</a>
+            </div>
+        </div>
+    </form>
+</div>

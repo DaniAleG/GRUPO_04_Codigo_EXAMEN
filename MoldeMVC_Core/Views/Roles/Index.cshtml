@@ -1,83 +1,127 @@
 @model IEnumerable<Microsoft.AspNetCore.Identity.IdentityRole>
 
 @{
-    ViewData["Title"] = "Roles";
+    ViewData["Title"] = "Roles Usuario";
 
-    //******************** Roles base: NO se eliminan ********************
+    //******************** Roles base: NO se eliminan ni se renombran ********************
     var rolesBase = new[] { "SuperAdmin", "Administrador", "Proveedor", "Cliente" };
-    //********************************************************************
+    //************************************************************************************
 
-    //******************** De los roles base solo Administrador se modifica ********************
-    var noEditables = new[] { "SuperAdmin", "Proveedor", "Cliente" };
-    //******************************************************************************************
-
-    //******************** Cantidad de usuarios por rol que manda el controlador ********************
+    //******************** Datos que manda el controlador ********************
     var usuariosPorRol = ViewBag.UsuariosPorRol as Dictionary<string, int> ?? new Dictionary<string, int>();
-    //***********************************************************************************************
+    var descripciones = ViewBag.Descripciones as Dictionary<string, string> ?? new Dictionary<string, string>();
+    //************************************************************************
+
+    //******************** Como en el enunciado: el ID más alto (rol más nuevo) va primero ********************
+    var lista = Model.ToList();
+    //*********************************************************************************************************
 }
 
-<h1>Roles</h1>
+<div class="container mt-4">
 
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger">@TempData["Error"]</div>
-}
-@if (TempData["Exito"] != null)
-{
-    <div class="alert alert-success">@TempData["Exito"]</div>
-}
+    @* ******************** Encabezado: título + botón Nuevo + migas ******************** *@
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div class="d-flex align-items-center gap-3">
+            <h2 class="fw-bold mb-0"><i class="bi bi-people-fill text-secondary"></i> Roles Usuario</h2>
+            @* C: CREATE *@
+            <a asp-action="Create" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm">
+                <i class="bi bi-plus-circle"></i> Nuevo
+            </a>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none"><i class="bi bi-house-door-fill"></i> Inicio</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Roles Usuario</li>
+            </ol>
+        </nav>
+    </div>
+    @* ********************************************************************************** *@
 
-@* C: CREATE *@
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-3">@TempData["Error"]</div>
+    }
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success rounded-3">@TempData["Exito"]</div>
+    }
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Nombre</th>
-            <th>Usuarios</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        //******************** Usuarios que tienen este rol ********************
-        var cantidad = usuariosPorRol.ContainsKey(item.Id) ? usuariosPorRol[item.Id] : 0;
-        //**********************************************************************
-        <tr>
-            <td>@item.Name</td>
-            <td>@cantidad</td>
-            <td>
-                @* R: READ *@
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body">
 
-                @* ******************** U: UPDATE (dashboard de switches) - Administrador y roles nuevos ******************** *@
-                @if (!noEditables.Contains(item.Name))
-                {
-                    <text> | </text><a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
-                }
-                @* ********************************************************************************************************** *@
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 tabla-datos" id="tablaRoles">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 60px;">ID</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center" style="width: 150px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = lista.Count - 1; i >= 0; i--)
+                        {
+                            var item = lista[i];
+                            var numero = i + 1;
+                            var cantidad = usuariosPorRol.ContainsKey(item.Id) ? usuariosPorRol[item.Id] : 0;
+                            var descripcion = descripciones.ContainsKey(item.Id) ? descripciones[item.Id] : "";
+                            var esBase = rolesBase.Contains(item.Name);
 
-                @* ******************** D: DELETE - solo roles nuevos y sin usuarios ******************** *@
-                @if (rolesBase.Contains(item.Name))
-                {
-                    <text> | </text><span class="text-muted">Rol del sistema</span>
-                }
-                else if (cantidad == 0)
-                {
-                    <text> | </text>
-                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('¿Seguro de eliminar este rol?');">
-                        <button type="submit" class="btn btn-link p-0 align-baseline">Delete</button>
-                    </form>
-                }
-                else
-                {
-                    <text> | </text><span class="text-muted">En uso</span>
-                }
-                @* ************************************************************************************** *@
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+                            <tr>
+                                <td class="text-muted">@numero</td>
+                                <td>
+                                    @* R: READ (ver el detalle) *@
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="fw-semibold text-decoration-none" title="Ver detalle">@item.Name</a>
+                                </td>
+                                <td class="text-secondary small">@descripcion</td>
+                                <td class="text-center"><span class="badge bg-success">Activo</span></td>
+                                <td class="text-center">
+                                    <div class="d-inline-flex gap-1">
+
+                                        @* ******************** Llave: dashboard del CRUD (switch ON/OFF) ******************** *@
+                                        <a asp-action="Permisos" asp-route-id="@item.Id" class="btn btn-secondary btn-accion"
+                                           title="@(item.Name == "SuperAdmin" || item.Name == "Proveedor" || item.Name == "Cliente" ? "Ver accesos (fijos según el enunciado)" : "Accesos (ON/OFF)")">
+                                            <i class="bi bi-key-fill"></i>
+                                        </a>
+
+                                        @* ******************** Lápiz: editar el rol ******************** *@
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-success btn-accion" title="Editar">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </a>
+
+                                        @* ******************** Papelera: los 4 roles del sistema NO se eliminan ******************** *@
+                                        @if (esBase)
+                                        {
+                                            <span class="d-inline-block" tabindex="0" title="Rol del sistema: no se puede eliminar">
+                                                <button type="button" class="btn btn-danger btn-accion" disabled><i class="bi bi-trash-fill"></i></button>
+                                            </span>
+                                        }
+                                        else if (cantidad > 0)
+                                        {
+                                            <span class="d-inline-block" tabindex="0" title="En uso: tiene @cantidad usuario(s) asignado(s)">
+                                                <button type="button" class="btn btn-danger btn-accion" disabled><i class="bi bi-trash-fill"></i></button>
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-nombre="@item.Name"
+                                                  onsubmit="return confirm('¿Seguro que desea eliminar el rol ' + this.dataset.nombre + '?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-danger btn-accion" title="Eliminar">
+                                                    <i class="bi bi-trash-fill"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

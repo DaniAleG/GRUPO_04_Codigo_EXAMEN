@@ -1,14 +1,18 @@
 @model MoldeMVC_Core.Models.PedidosItem
 
 @{
+    //******************** Botones según los switches del rol (Ver Roles) ********************
+    var puedeEditar = await Permisos.TienePermisoAsync(User, "PedidosItems", "Actualizar");
+    //*****************************************************************************************
+}
+
+@{
     ViewData["Title"] = "Details";
 }
 
-<h1>Details</h1>
+<h2 class="fw-bold mb-3"><i class="bi bi-eye text-secondary"></i> Detalle de Item de Pedido</h2>
 
-<div>
-    <h4>PedidosItem</h4>
-    <hr />
+<div class="card shadow-sm border-0 rounded-4 p-4 mb-3">
     <dl class="row">
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.PedidoId)
@@ -16,14 +20,12 @@
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.PedidoId)
         </dd>
-    </dl>
         <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ProductoId)
+            Producto
         </dt>
         <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ProductoId)
+            @Html.DisplayFor(model => model.Producto.NombreProducto)
         </dd>
-    </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Cantidad)
         </dt>
@@ -31,22 +33,11 @@
             @Html.DisplayFor(model => model.Cantidad)
         </dd>
     </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Pedido)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Pedido)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Producto)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Producto)
-        </dd>
-    </dl>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.PedidoItemId">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+<div class="d-flex gap-2">
+    @if (puedeEditar)
+    {
+        <a asp-action="Edit" asp-route-id="@Model?.PedidoItemId" class="btn btn-warning rounded-pill px-4"><i class="bi bi-pencil-square"></i> Editar</a>
+    }
+    <a asp-action="Index" class="btn btn-secondary rounded-pill px-4"><i class="bi bi-arrow-left"></i> Volver</a>
 </div>

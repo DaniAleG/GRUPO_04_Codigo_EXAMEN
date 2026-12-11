@@ -4,10 +4,21 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MoldeMVC_Core.Models;
+using MoldeMVC_Core.Utilitarios.Roles;
 using System.Security.Claims;
 
 namespace MoldeMVC_Core.Controllers
 {
+    /*
+        Ver Roles (Sección C):
+        - Llave    -> Permisos : dashboard del CRUD (switch ON/OFF) de CLIENTES, PROVEEDORES y PRODUCTOS
+                                 (solo Administrador y los roles nuevos; SuperAdmin, Proveedor y Cliente
+                                  tienen accesos fijos según el enunciado y se muestran solo para ver)
+        - Lápiz    -> Edit     : cambia la descripción de cualquier rol y el nombre de los roles nuevos (ej: Bodeguero)
+        - Papelera -> Delete   : elimina el rol (solo roles nuevos y sin usuarios)
+        - Nombre   -> Details  : ver el detalle del rol
+        Los 4 roles del sistema NO se eliminan ni se renombran.
+    */
     //******************** Solo root (SuperAdmin) ve y modifica los roles ********************
     [Authorize(Roles = "SuperAdmin")]
     public class RolesController : Controller
@@ -16,13 +27,29 @@ namespace MoldeMVC_Core.Controllers
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ILogger<RolesController> _logger;
 
-        //******************** Roles base: NO se pueden eliminar ********************
+        //******************** Roles base: NO se pueden eliminar ni renombrar ********************
         private static readonly string[] RolesBase = { "SuperAdmin", "Administrador", "Proveedor", "Cliente" };
-        //***************************************************************************
+        //****************************************************************************************
 
-        //******************** De los roles base, SOLO Administrador se puede modificar ********************
-        private static readonly string[] RolesNoEditables = { "SuperAdmin", "Proveedor", "Cliente" };
-        //**************************************************************************************************
+        //******************** Descripción fija de los roles base ********************
+        private static readonly Dictionary<string, string> DescripcionBase = new(StringComparer.OrdinalIgnoreCase)
+        {
+            { "SuperAdmin", "Modifica los roles y registra clientes y proveedores" },
+            { "Administrador", "CRUD de Clientes, Proveedores y Productos" },
+            { "Proveedor", "Solo lista Proveedores y Productos" },
+            { "Cliente", "Solo lista Pedidos, Items de Pedidos y Productos" }
+        };
+        // Los roles nuevos guardan su descripción como claim en AspNetRoleClaims
+        private const string ClaimDescripcion = "Descripcion";
+
+        //******************** Roles con accesos FIJOS según el enunciado (sin dashboard ON/OFF) ********************
+        // SuperAdmin: ninguna tabla | Proveedor: lista Proveedores y Productos | Cliente: lista Pedidos, PedidosItems y Productos
+        private static readonly string[] RolesAccesosFijos = { "SuperAdmin", "Proveedor", "Cliente" };
+
+        private static bool TieneAccesosFijos(string? nombre) =>
+            RolesAccesosFijos.Contains(nombre, StringComparer.OrdinalIgnoreCase);
+        //************************************************************************************************************
+        //****************************************************************************
 
         //******************** Tablas del dashboard de accesos (switch on/off) ********************
         private static readonly string[] ModulosDashboard = { ModulosSistema.Clientes, ModulosSistema.Proveedores, ModulosSistema.Productos };
@@ -41,25 +68,54 @@ namespace MoldeMVC_Core.Controllers
         private static bool EsRolBase(string? nombre) =>
             RolesBase.Contains(nombre, StringComparer.OrdinalIgnoreCase);
 
-        private static bool EsNoEditable(string? nombre) =>
-            RolesNoEditables.Contains(nombre, StringComparer.OrdinalIgnoreCase);
+        //******************** Descripción del rol (fija o desde el claim) ********************
+        private async Task<string> ObtenerDescripcion(IdentityRole rol)
+        {
+            // Primero la descripción que root haya guardado; si no hay, la fija del rol base
+            var claims = await _roleManager.GetClaimsAsync(rol);
+            var guardada = claims.FirstOrDefault(c => c.Type == ClaimDescripcion)?.Value;
+            if (!string.IsNullOrWhiteSpace(guardada)) return guardada;
+
+            if (DescripcionBase.TryGetValue(rol.Name ?? "", out var fija)) return fija;
+            return "Rol creado por el SuperAdmin";
+        }
+
+        private async Task GuardarDescripcion(IdentityRole rol, string? descripcion)
+        {
+            var claims = await _roleManager.GetClaimsAsync(rol);
+            foreach (var claim in claims.Where(c => c.Type == ClaimDescripcion))
+            {
+                await _roleManager.RemoveClaimAsync(rol, claim);
+            }
+            if (!string.IsNullOrWhiteSpace(descripcion))
+            {
+                await _roleManager.AddClaimAsync(rol, new Claim(ClaimDescripcion, descripcion.Trim()));
+            }
+        }
+        //*************************************************************************************
 
         // R: Lista de roles registrados en AspNetRoles
         public async Task<IActionResult> Index()
         {
-            //******************** Cantidad de usuarios por rol (rolId -> cantidad) ********************
             var usuariosPorRol = new Dictionary<string, int>();
-            //******************************************************************************************
+            var descripciones = new Dictionary<string, string>();
             try
             {
-                var roles = await _roleManager.Roles.OrderBy(r => r.Name).ToListAsync();
+                //******************** Primero los 4 roles del sistema y luego los nuevos ********************
+                var roles = (await _roleManager.Roles.ToListAsync())
+                    .OrderBy(r => EsRolBase(r.Name) ? Array.IndexOf(RolesBase, r.Name) : RolesBase.Length)
+                    .ThenBy(r => r.Name)
+                    .ToList();
+                //********************************************************************************************
 
                 foreach (var rol in roles)
                 {
                     var usuarios = await _userManager.GetUsersInRoleAsync(rol.Name!);
                     usuariosPorRol[rol.Id] = usuarios.Count;
+                    descripciones[rol.Id] = await ObtenerDescripcion(rol);
                 }
                 ViewBag.UsuariosPorRol = usuariosPorRol;
+                ViewBag.Descripciones = descripciones;
 
                 return View(roles);
             }
@@ -68,6 +124,7 @@ namespace MoldeMVC_Core.Controllers
                 _logger.LogError(ex, "Error al listar los roles.");
                 TempData["Error"] = "No se pudo cargar la lista de roles.";
                 ViewBag.UsuariosPorRol = usuariosPorRol;
+                ViewBag.Descripciones = descripciones;
                 return View(new List<IdentityRole>());
             }
         }
@@ -86,6 +143,8 @@ namespace MoldeMVC_Core.Controllers
 
                 var claims = await _roleManager.GetClaimsAsync(role);
                 ViewBag.Permisos = claims.Where(c => c.Type == "Permission").Select(c => c.Value).ToList();
+                ViewBag.Descripcion = await ObtenerDescripcion(role);
+                ViewBag.EsRolBase = EsRolBase(role.Name);
 
                 return View(role);
             }
@@ -106,8 +165,10 @@ namespace MoldeMVC_Core.Controllers
         // C: Inserta un nuevo rol en la tabla AspNetRoles
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(string roleName)
+        public async Task<IActionResult> Create(string roleName, string? descripcion)
         {
+            ViewBag.Descripcion = descripcion;
+
             if (string.IsNullOrWhiteSpace(roleName))
             {
                 ModelState.AddModelError("", "El nombre del rol es obligatorio.");
@@ -117,6 +178,7 @@ namespace MoldeMVC_Core.Controllers
             try
             {
                 roleName = roleName.Trim();
+                ViewBag.RoleName = roleName;
 
                 if (await _roleManager.RoleExistsAsync(roleName))
                 {
@@ -133,10 +195,12 @@ namespace MoldeMVC_Core.Controllers
                     return View();
                 }
 
-                //******************** Después de crear el rol se va directo a configurar sus accesos ********************
+                await GuardarDescripcion(nuevoRol, descripcion);
+
+                //******************** Después de crear el rol se va directo a su dashboard de accesos ********************
                 TempData["Exito"] = $"Rol '{roleName}' creado correctamente. Ahora configure sus accesos.";
-                return RedirectToAction(nameof(Edit), new { id = nuevoRol.Id });
-                //********************************************************************************************************
+                return RedirectToAction(nameof(Permisos), new { id = nuevoRol.Id });
+                //*********************************************************************************************************
             }
             catch (Exception ex)
             {
@@ -146,24 +210,107 @@ namespace MoldeMVC_Core.Controllers
             }
         }
 
-        // U: Dashboard del CRUD (switch on/off) de CLIENTES, PROVEEDORES y PRODUCTOS
+        // U (lápiz): Formulario para editar el rol (los 4 roles del sistema solo cambian la descripción)
         public async Task<IActionResult> Edit(string id)
         {
             if (string.IsNullOrEmpty(id)) return NotFound();
             var role = await _roleManager.FindByIdAsync(id);
             if (role == null) return NotFound();
 
-            //******************** SuperAdmin, Proveedor y Cliente no se modifican ********************
-            if (EsNoEditable(role.Name))
+            try
             {
-                TempData["Error"] = $"El rol '{role.Name}' no se puede modificar.";
+                ViewBag.EsRolBase = EsRolBase(role.Name);
+                ViewBag.Descripcion = await ObtenerDescripcion(role);
+                return View(role);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al cargar el rol {Id}.", id);
+                TempData["Error"] = "No se pudo cargar el rol.";
                 return RedirectToAction(nameof(Index));
             }
-            //*****************************************************************************************
+        }
+
+        // U (lápiz): Guarda el nuevo nombre y la descripción
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(string id, string? roleName, string? descripcion)
+        {
+            var role = await _roleManager.FindByIdAsync(id);
+            if (role == null) return NotFound();
+
+            ViewBag.EsRolBase = EsRolBase(role.Name);
+            ViewBag.Descripcion = descripcion;
+
+            try
+            {
+                //******************** Roles del sistema: solo se guarda la descripción ********************
+                // (su nombre no cambia porque el código los usa: [Authorize(Roles = "SuperAdmin")], etc.)
+                if (EsRolBase(role.Name))
+                {
+                    await GuardarDescripcion(role, descripcion);
+                    TempData["Exito"] = $"Rol '{role.Name}' actualizado correctamente.";
+                    return RedirectToAction(nameof(Index));
+                }
+                //******************************************************************************************
+
+                if (string.IsNullOrWhiteSpace(roleName))
+                {
+                    ModelState.AddModelError("", "El nombre del rol no puede quedar vacío.");
+                    return View(role);
+                }
+
+                roleName = roleName.Trim();
+
+                if (EsRolBase(roleName))
+                {
+                    ModelState.AddModelError("", $"No se puede usar el nombre '{roleName}'.");
+                    return View(role);
+                }
+
+                var existente = await _roleManager.FindByNameAsync(roleName);
+                if (existente != null && existente.Id != role.Id)
+                {
+                    ModelState.AddModelError("", $"Ya existe un rol llamado '{roleName}'.");
+                    return View(role);
+                }
+
+                if (role.Name != roleName)
+                {
+                    role.Name = roleName;
+                    var resultado = await _roleManager.UpdateAsync(role);
+                    if (!resultado.Succeeded)
+                    {
+                        foreach (var error in resultado.Errors)
+                            ModelState.AddModelError("", error.Description);
+                        return View(role);
+                    }
+                }
+
+                await GuardarDescripcion(role, descripcion);
+
+                TempData["Exito"] = $"Rol '{role.Name}' actualizado correctamente.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al actualizar el rol {Id}.", id);
+                TempData["Error"] = "Ocurrió un error al actualizar el rol.";
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        // U (llave): Dashboard del CRUD (switch ON/OFF) de CLIENTES, PROVEEDORES y PRODUCTOS
+        public async Task<IActionResult> Permisos(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return NotFound();
+            var role = await _roleManager.FindByIdAsync(id);
+            if (role == null) return NotFound();
 
             try
             {
                 await CargarDashboard(role);
+                ViewBag.SoloLectura = TieneAccesosFijos(role.Name);
                 return View(role);
             }
             catch (Exception ex)
@@ -174,66 +321,25 @@ namespace MoldeMVC_Core.Controllers
             }
         }
 
-        // U: Guarda el nombre (solo roles nuevos) y los switches de accesos
-        // "permisos" recibe los switches en ON con el formato "Modulo.Accion"
+        // U (llave): Guarda los switches. "permisos" trae los que quedaron en ON con el formato "Modulo.Accion"
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(string id, string? roleName, string[]? permisos)
+        public async Task<IActionResult> Permisos(string id, string[]? permisos)
         {
             var role = await _roleManager.FindByIdAsync(id);
             if (role == null) return NotFound();
 
-            if (EsNoEditable(role.Name))
+            //******************** SuperAdmin, Proveedor y Cliente no cambian sus accesos ********************
+            if (TieneAccesosFijos(role.Name))
             {
-                TempData["Error"] = $"El rol '{role.Name}' no se puede modificar.";
+                TempData["Error"] = $"El rol '{role.Name}' tiene accesos fijos según el enunciado y no se pueden cambiar.";
                 return RedirectToAction(nameof(Index));
             }
+            //************************************************************************************************
 
             try
             {
-                //******************** Cambiar el nombre: solo los roles nuevos (Administrador no) ********************
-                if (!EsRolBase(role.Name))
-                {
-                    if (string.IsNullOrWhiteSpace(roleName))
-                    {
-                        ModelState.AddModelError("", "El nombre del rol no puede quedar vacío.");
-                        await CargarDashboard(role, permisos);
-                        return View(role);
-                    }
-
-                    roleName = roleName.Trim();
-
-                    if (EsRolBase(roleName))
-                    {
-                        ModelState.AddModelError("", $"No se puede usar el nombre '{roleName}'.");
-                        await CargarDashboard(role, permisos);
-                        return View(role);
-                    }
-
-                    var existente = await _roleManager.FindByNameAsync(roleName);
-                    if (existente != null && existente.Id != role.Id)
-                    {
-                        ModelState.AddModelError("", $"Ya existe un rol llamado '{roleName}'.");
-                        await CargarDashboard(role, permisos);
-                        return View(role);
-                    }
-
-                    if (role.Name != roleName)
-                    {
-                        role.Name = roleName;
-                        var resultado = await _roleManager.UpdateAsync(role);
-                        if (!resultado.Succeeded)
-                        {
-                            foreach (var error in resultado.Errors)
-                                ModelState.AddModelError("", error.Description);
-                            await CargarDashboard(role, permisos);
-                            return View(role);
-                        }
-                    }
-                }
-                //*****************************************************************************************************
-
-                //******************** Guardar los switches (solo CLIENTES, PROVEEDORES y PRODUCTOS) ********************
+                //******************** Solo se tocan CLIENTES, PROVEEDORES y PRODUCTOS ********************
                 var validos = ModulosDashboard
                     .SelectMany(m => Acciones.Select(a => $"{m}.{a}"))
                     .ToHashSet();
@@ -250,20 +356,20 @@ namespace MoldeMVC_Core.Controllers
                 {
                     await _roleManager.AddClaimAsync(role, new Claim("Permission", permiso));
                 }
-                //********************************************************************************************************
+                //*****************************************************************************************
 
-                TempData["Exito"] = $"Rol '{role.Name}' actualizado correctamente.";
+                TempData["Exito"] = $"Accesos del rol '{role.Name}' guardados correctamente.";
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al actualizar el rol {Id}.", id);
-                TempData["Error"] = "Ocurrió un error al actualizar el rol.";
+                _logger.LogError(ex, "Error al guardar los accesos del rol {Id}.", id);
+                TempData["Error"] = "Ocurrió un error al guardar los accesos del rol.";
                 return RedirectToAction(nameof(Index));
             }
         }
 
-        // D: Elimina el rol seleccionado (solo roles nuevos y sin usuarios)
+        // D (papelera): Elimina el rol seleccionado (solo roles nuevos y sin usuarios)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(string id)
@@ -289,8 +395,11 @@ namespace MoldeMVC_Core.Controllers
                     return RedirectToAction(nameof(Index));
                 }
 
-                await _roleManager.DeleteAsync(role);
-                TempData["Exito"] = $"Rol '{role.Name}' eliminado correctamente.";
+                var resultado = await _roleManager.DeleteAsync(role);
+                if (resultado.Succeeded)
+                    TempData["Exito"] = $"Rol '{role.Name}' eliminado correctamente.";
+                else
+                    TempData["Error"] = string.Join(" ", resultado.Errors.Select(e => e.Description));
             }
             catch (Exception ex)
             {
@@ -301,22 +410,13 @@ namespace MoldeMVC_Core.Controllers
         }
 
         //******************** Datos para dibujar el dashboard de switches ********************
-        private async Task CargarDashboard(IdentityRole role, string[]? seleccionados = null)
+        private async Task CargarDashboard(IdentityRole role)
         {
             ViewBag.Modulos = ModulosDashboard.ToList();
             ViewBag.Acciones = Acciones.ToList();
-            ViewBag.PuedeRenombrar = !EsRolBase(role.Name);
 
-            if (seleccionados != null)
-            {
-                // Si hubo un error se mantienen los switches que el usuario había marcado
-                ViewBag.PermisosActivos = seleccionados.ToList();
-            }
-            else
-            {
-                var claims = await _roleManager.GetClaimsAsync(role);
-                ViewBag.PermisosActivos = claims.Where(c => c.Type == "Permission").Select(c => c.Value).ToList();
-            }
+            var claims = await _roleManager.GetClaimsAsync(role);
+            ViewBag.PermisosActivos = claims.Where(c => c.Type == "Permission").Select(c => c.Value).ToList();
         }
         //*************************************************************************************
     }

@@ -1,26 +1,29 @@
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Crear Rol";
 }
 
-<h1>Create</h1>
+<div class="container mt-4 d-flex justify-content-center">
+    <div class="card shadow-sm border-0 rounded-4 p-4" style="max-width: 500px; width: 100%;">
+        <h3 class="fw-bold text-center mb-1"><i class="bi bi-plus-circle text-success"></i> Crear Nuevo Rol</h3>
+        <p class="text-muted text-center mb-4">Después de guardarlo podrá configurar sus accesos (ON/OFF)</p>
 
-<h4>Rol</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
         <form asp-action="Create" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label class="control-label">Nombre del Rol</label>
-                <input type="text" name="roleName" class="form-control" required />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label for="roleName" class="form-label fw-semibold">Nombre del Rol</label>
+                <input type="text" id="roleName" name="roleName" value="@ViewBag.RoleName" class="form-control" required maxlength="256" placeholder="Ej: Bodeguero, Vendedor" />
             </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+
+            <div class="mb-3">
+                <label for="descripcion" class="form-label fw-semibold">Descripción</label>
+                <input type="text" id="descripcion" name="descripcion" value="@ViewBag.Descripcion" class="form-control" maxlength="150" placeholder="Ej: Controla el stock de los productos" />
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a asp-action="Index" class="btn btn-secondary rounded-pill px-4">Volver</a>
+                <button type="submit" class="btn btn-success rounded-pill px-4">Guardar</button>
             </div>
         </form>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
 </div>

@@ -1,0 +1,77 @@
+@model Microsoft.AspNetCore.Identity.IdentityUser
+
+@{
+    ViewData["Title"] = "Editar roles";
+    var disponibles = ViewBag.RolesDisponibles as List<string> ?? new List<string>();
+    var marcados = ViewBag.RolesMarcados as List<string> ?? new List<string>();
+    var indice = 0;
+}
+
+<div class="container mt-4 d-flex justify-content-center">
+    <div class="card shadow-sm border-0 rounded-4 p-4" style="max-width: 550px; width: 100%;">
+        <h3 class="fw-bold text-center mb-1">Editar roles</h3>
+        <p class="text-muted text-center mb-4">Active los roles que tendrá el usuario</p>
+
+        <div class="alert alert-light border rounded-3 mb-4">
+            <div class="fw-bold text-secondary"><i class="bi bi-person-circle"></i> @Model.UserName</div>
+            <div class="small text-muted">@Model.Email</div>
+        </div>
+
+        <form asp-action="EditarRoles" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            @* ******************** Un switch por rol (SuperAdmin y Administrador no se asignan) ******************** *@
+            <ul class="list-group mb-3">
+                @foreach (var rol in disponibles)
+                {
+                    indice++;
+                    var idSwitch = $"rol_{indice}";
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <label class="form-check-label fw-semibold" for="@idSwitch">@rol</label>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch" id="@idSwitch" name="roles" value="@rol"
+                                   checked="@marcados.Contains(rol)" />
+                        </div>
+                    </li>
+                }
+            </ul>
+            @* ****************************************************************************************************** *@
+
+            @* ******************** Ciudad: solo se activa cuando el switch Proveedor está en ON ******************** *@
+            <div class="mb-3" id="filaCiudad">
+                <label for="ciudad" class="form-label fw-semibold">Ciudad</label>
+                <select id="ciudad" name="ciudad" class="form-select" asp-items="ViewBag.Ciudades">
+                    <option value="">-- Seleccione la ciudad --</option>
+                </select>
+                <div class="form-text">Obligatoria para el Proveedor (Quito, Guayaquil o Cuenca).</div>
+            </div>
+            @* ************************************************************************************************************* *@
+
+            <div class="d-flex justify-content-between mt-4">
+                <a asp-action="Index" class="btn btn-secondary rounded-pill px-4">Volver</a>
+                <button type="submit" class="btn btn-success rounded-pill px-4">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        //******************** La ciudad solo se activa cuando el switch Proveedor está en ON ********************
+        (function () {
+            const proveedor = document.querySelector('input[name="roles"][value="Proveedor"]');
+            const fila = document.getElementById('filaCiudad');
+            const ciudad = document.getElementById('ciudad');
+            if (!fila || !ciudad) return;
+
+            function actualizar() {
+                const esProveedor = proveedor !== null && proveedor.checked;
+                fila.classList.toggle('d-none', !esProveedor);
+                ciudad.disabled = !esProveedor;
+            }
+            if (proveedor) proveedor.addEventListener('change', actualizar);
+            actualizar();
+        })();
+        //********************************************************************************************************
+    </script>
+}

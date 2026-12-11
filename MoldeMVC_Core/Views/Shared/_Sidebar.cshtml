@@ -1,0 +1,53 @@
+@* ******************** Barra lateral azul (diseño del enunciado) ********************
+   Se usa en el _Layout y en el _LayoutLogin.
+   Sin sesión: Registrarse e Iniciar sesión. Con sesión: Inicio.
+   Los links de cada rol van en la parte izquierda del navbar (arriba). *@
+<aside class="tv-sidebar" id="tvSidebar">
+    <a class="tv-brand" asp-area="" asp-controller="Home" asp-action="Index">
+        <i class="bi bi-emoji-laughing"></i>
+        <span class="tv-texto">Tienda<br />Virtual</span>
+    </a>
+
+    <hr />
+
+    <ul class="nav flex-column tv-nav">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-house-door"></i> <span class="tv-texto">Inicio</span>
+                </a>
+            </li>
+        }
+        else
+        {
+            <li class="nav-item">
+                <a class="nav-link" asp-area="Identity" asp-page="/Account/Register">
+                    <i class="bi bi-person-plus"></i> <span class="tv-texto">Registrarse</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">
+                    <i class="bi bi-box-arrow-in-right"></i> <span class="tv-texto">Iniciar sesión</span>
+                </a>
+            </li>
+        }
+    </ul>
+
+    <hr />
+
+    @* Botón redondo para encoger / agrandar la barra *@
+    <button type="button" class="tv-toggler" id="tvToggler" aria-label="Encoger la barra lateral">
+        <i class="bi bi-chevron-left"></i>
+    </button>
+
+    @* Tarjeta informativa del grupo *@
+    <div class="tv-card-info tv-texto">
+        <i class="bi bi-bag-heart-fill fs-3 d-block mb-2"></i>
+        <strong>Tienda Virtual</strong> del Grupo N° 04: compra tus productos en línea.
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <a class="btn btn-success btn-sm mt-3 d-block" asp-area="Identity" asp-page="/Account/Login">¡Ingresar!</a>
+        }
+    </div>
+</aside>

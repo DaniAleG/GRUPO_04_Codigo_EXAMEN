@@ -1,35 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - MoldeMVC_Core</title>
+    <title>@ViewData["Title"] - Tienda Virtual</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/MoldeMVC_Core.styles.css" asp-append-version="true" />
 </head>
-<body>
-    @* ******************** Layout exclusivo del Login (mismo estilo del molde) ******************** *@
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MoldeMVC_Core</a>
-            </div>
-        </nav>
-    </header>
-    @* ********************************************************************************************* *@
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+<body class="tv-body tv-body-login">
+    @* ******************** Layout exclusivo del Login (diseño del enunciado) ******************** *@
+    <div class="tv-wrapper">
+        <partial name="_Sidebar" />
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - MoldeMVC_Core
+        <div class="tv-content">
+            <main role="main" class="tv-main">
+                <div class="container-fluid">
+                    @RenderBody()
+                </div>
+            </main>
         </div>
-    </footer>
+    </div>
+    @* ****************************************************************************************** *@
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

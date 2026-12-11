@@ -1,31 +1,51 @@
 @model IEnumerable<MoldeMVC_Core.Models.Proveedor>
 
 @{
+    //******************** Botones según los switches del rol (Ver Roles) ********************
+    var puedeCrear = await Permisos.TienePermisoAsync(User, "Proveedores", "Crear");
+    var puedeEditar = await Permisos.TienePermisoAsync(User, "Proveedores", "Actualizar");
+    var puedeEliminar = await Permisos.TienePermisoAsync(User, "Proveedores", "Eliminar");
+    //*****************************************************************************************
+}
+
+@{
     ViewData["Title"] = "Index";
 }
 
-<h1>Index</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div class="d-flex align-items-center gap-3">
+        <h2 class="fw-bold mb-0"><i class="bi bi-truck text-secondary"></i> Proveedores</h2>
+        @* ******************** C: Nuevo, solo si el rol tiene el switch Crear ******************** *@
+        @if (puedeCrear)
+        {
+            <a asp-action="Create" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm"><i class="bi bi-plus-circle"></i> Nuevo</a>
+        }
+    </div>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0 small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none"><i class="bi bi-house-door-fill"></i> Inicio</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Proveedores</li>
+        </ol>
+    </nav>
+</div>
 
 @if (TempData["Error"] != null)
 {
-    <div class="alert alert-danger">@TempData["Error"]</div>
+    <div class="alert alert-danger rounded-3">@TempData["Error"]</div>
 }
 @if (TempData["Exito"] != null)
 {
-    <div class="alert alert-success">@TempData["Exito"]</div>
+    <div class="alert alert-success rounded-3">@TempData["Exito"]</div>
 }
 
-@* ******************** Solo el admin puede crear ******************** *@
-@if (User.IsInRole("Administrador"))
-{
-    <p>
-        <a asp-action="Create">Create New</a>
-    </p>
-}
-@* ****************************************************************** *@
 
-<table class="table">
-    <thead>
+
+
+<div class="card shadow-sm border-0 rounded-4">
+<div class="card-body">
+<div class="table-responsive">
+<table class="table table-hover align-middle mb-0 tabla-datos">
+    <thead class="table-light">
         <tr>
             <th>
                 @Html.DisplayNameFor(model => model.NombreProveedor)
@@ -39,7 +59,7 @@
             <th>
                 @Html.DisplayNameFor(model => model.Email)
             </th>
-            <th></th>
+            <th class="text-center" style="width: 240px;">Acciones</th>
         </tr>
     </thead>
     <tbody>
@@ -52,25 +72,32 @@
                 @Html.DisplayFor(modelItem => item.Ciudad)
             </td>
             <td>
-                @Html.DisplayFor(modelItem => item.Estado)
+                @* Estado como etiqueta *@
+                @if (item.Estado) { <span class="badge bg-success">Activo</span> } else { <span class="badge bg-secondary">Inactivo</span> }
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.Email)
             </td>
-            <td>
-                @* ******************** Edit y Delete solo para el admin ******************** *@
-                @if (User.IsInRole("Administrador"))
-                {
-                    <a asp-action="Edit" asp-route-id="@item.CodigoProveedor">Edit</a> <text>|</text>
-                }
-                <a asp-action="Details" asp-route-id="@item.CodigoProveedor">Details</a>
-                @if (User.IsInRole("Administrador"))
-                {
-                    <text>|</text> <a asp-action="Delete" asp-route-id="@item.CodigoProveedor">Delete</a>
-                }
+            <td class="text-center">
+                @* ******************** Edit y Delete según los switches Actualizar y Eliminar ******************** *@
+                <div class="d-inline-flex gap-1">
+                    @* R: ver el detalle *@
+                    <a asp-action="Details" asp-route-id="@item.CodigoProveedor" class="btn btn-secondary btn-sm">Detalles</a>
+                    @if (puedeEditar)
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.CodigoProveedor" class="btn btn-success btn-sm">Editar</a>
+                    }
+                    @if (puedeEliminar)
+                    {
+                        <a asp-action="Delete" asp-route-id="@item.CodigoProveedor" class="btn btn-danger btn-sm">Eliminar</a>
+                    }
+                </div>
                 @* ************************************************************************** *@
             </td>
         </tr>
 }
     </tbody>
 </table>
+</div>
+</div>
+</div>

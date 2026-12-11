@@ -1,78 +1,42 @@
 @model Microsoft.AspNetCore.Identity.IdentityRole
 
 @{
-    ViewData["Title"] = "Edit";
-    var modulos = (List<string>)ViewBag.Modulos;
-    var acciones = (List<string>)ViewBag.Acciones;
-    var activos = (List<string>)ViewBag.PermisosActivos;
-    var puedeRenombrar = (bool)ViewBag.PuedeRenombrar;
+    ViewData["Title"] = "Editar Rol";
+    bool esRolBase = (ViewBag.EsRolBase as bool?) ?? false;
 }
 
-<h1>Edit</h1>
+@* ******************** Lápiz: edita el rol (los 4 roles del sistema solo cambian la descripción) ******************** *@
+<div class="container mt-4 d-flex justify-content-center">
+    <div class="card shadow-sm border-0 rounded-4 p-4" style="max-width: 500px; width: 100%;">
+        <h3 class="fw-bold text-center mb-1"><i class="bi bi-pencil-fill text-success"></i> Editar Rol</h3>
+        <p class="text-muted text-center mb-4">Los accesos del rol se cambian con la llave <i class="bi bi-key-fill"></i></p>
 
-<h4>Rol: @Model.Name</h4>
-<hr />
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-@if (TempData["Exito"] != null)
-{
-    <div class="alert alert-success">@TempData["Exito"]</div>
-}
-
-<form asp-action="Edit" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <input type="hidden" name="id" value="@Model.Id" />
-
-    @* ******************** Nombre: solo se cambia en los roles nuevos (Administrador no) ******************** *@
-    @if (puedeRenombrar)
-    {
-        <div class="row">
-            <div class="col-md-4">
-                <div class="form-group">
-                    <label class="control-label">Nombre del Rol</label>
-                    <input type="text" name="roleName" value="@Model.Name" class="form-control" required />
-                </div>
+            <div class="mb-3">
+                <label for="roleName" class="form-label fw-semibold">Nombre del Rol</label>
+                @if (esRolBase)
+                {
+                    @* El nombre de los roles del sistema no cambia: el código los usa (SuperAdmin, Administrador, Proveedor, Cliente) *@
+                    <input type="text" id="roleName" value="@Model.Name" class="form-control" readonly />
+                    <div class="form-text"><i class="bi bi-lock-fill"></i> Rol del sistema: su nombre no se cambia, solo la descripción y sus accesos.</div>
+                }
+                else
+                {
+                    <input type="text" id="roleName" name="roleName" value="@Model.Name" class="form-control" required maxlength="256" />
+                }
             </div>
-        </div>
-    }
-    @* ****************************************************************************************************** *@
 
-    @* ******************** Dashboard del CRUD (switch on/off): CLIENTES, PROVEEDORES y PRODUCTOS ******************** *@
-    <h5 class="mt-3">Accesos del rol</h5>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Tabla</th>
-                <th>Ver</th>
-                <th>Crear</th>
-                <th>Actualizar</th>
-                <th>Eliminar</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var modulo in modulos)
-            {
-                <tr>
-                    <td>@MoldeMVC_Core.Models.ModulosSistema.ObtenerNombreMostrar(modulo).ToUpper()</td>
-                    @foreach (var accion in acciones)
-                    {
-                        var clave = $"{modulo}.{accion}";
-                        <td>
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" name="permisos" value="@clave" checked="@activos.Contains(clave)" />
-                            </div>
-                        </td>
-                    }
-                </tr>
-            }
-        </tbody>
-    </table>
-    @* ************************************************************************************************************** *@
+            <div class="mb-3">
+                <label for="descripcion" class="form-label fw-semibold">Descripción</label>
+                <input type="text" id="descripcion" name="descripcion" value="@ViewBag.Descripcion" class="form-control" maxlength="150" />
+            </div>
 
-    <div class="form-group">
-        <input type="submit" value="Save" class="btn btn-primary" />
+            <div class="d-flex justify-content-between mt-4">
+                <a asp-action="Index" class="btn btn-secondary rounded-pill px-4">Volver</a>
+                <button type="submit" class="btn btn-success rounded-pill px-4">Guardar Cambios</button>
+            </div>
+        </form>
     </div>
-</form>
-
-<div>
-    <a asp-action="Index">Back to List</a>
 </div>

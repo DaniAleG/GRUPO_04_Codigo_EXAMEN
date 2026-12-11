@@ -1,49 +1,57 @@
 @model Microsoft.AspNetCore.Identity.IdentityRole
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detalle del Rol";
     var usuarios = (List<string>)ViewBag.Usuarios;
     var permisos = (List<string>)ViewBag.Permisos;
+    var descripcion = ViewBag.Descripcion as string ?? "";
 }
 
-<h1>Details</h1>
+<div class="container mt-4 d-flex justify-content-center">
+    <div class="card shadow-sm border-0 rounded-4 p-4" style="max-width: 650px; width: 100%;">
+        <h3 class="fw-bold text-center mb-4">Detalle del Rol</h3>
 
-<div>
-    <h4>Rol</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">Nombre</dt>
-        <dd class="col-sm-10">@Model.Name</dd>
+        <div class="alert alert-light border rounded-3 mb-4 fw-bold text-secondary">
+            <i class="bi bi-person-badge"></i> Rol: @Model.Name
+            <div class="fw-normal small mt-1">@descripcion</div>
+        </div>
 
-        <dt class="col-sm-2">Usuarios</dt>
-        <dd class="col-sm-10">
+        <h6 class="fw-semibold"><i class="bi bi-people"></i> Usuarios</h6>
+        <div class="mb-4">
             @if (usuarios.Any())
             {
-                @string.Join(", ", usuarios)
+                foreach (var u in usuarios)
+                {
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 me-1 mb-1">@u</span>
+                }
             }
             else
             {
-                <span>Sin usuarios</span>
+                <span class="text-muted">Sin usuarios</span>
             }
-        </dd>
+        </div>
 
-        <dt class="col-sm-2">Permisos</dt>
-        <dd class="col-sm-10">
-            @if (Model.Name == "SuperAdmin")
+        <h6 class="fw-semibold"><i class="bi bi-shield-check"></i> Permisos</h6>
+        <div>
+            @if (permisos.Any())
             {
-                <span>Acceso total</span>
-            }
-            else if (permisos.Any())
-            {
-                @string.Join(", ", permisos)
+                foreach (var permiso in permisos.OrderBy(x => x))
+                {
+                    <span class="badge bg-light text-secondary border rounded-pill px-3 me-1 mb-1">@permiso</span>
+                }
             }
             else
             {
-                <span>Sin permisos</span>
+                <span class="text-muted">Sin permisos</span>
             }
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Index">Back to List</a>
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+            <a asp-action="Index" class="btn btn-secondary rounded-pill px-4">Volver</a>
+            <div class="d-flex gap-2">
+                <a asp-action="Permisos" asp-route-id="@Model.Id" class="btn btn-secondary rounded-pill px-3"><i class="bi bi-key-fill"></i> Accesos</a>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-success rounded-pill px-3"><i class="bi bi-pencil-fill"></i> Editar</a>
+            </div>
+        </div>
+    </div>
 </div>

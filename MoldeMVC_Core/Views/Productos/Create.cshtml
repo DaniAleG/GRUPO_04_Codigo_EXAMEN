@@ -4,69 +4,58 @@
     ViewData["Title"] = "Create";
 }
 
-<h1>Create</h1>
-
-<h4>Producto</h4>
-<hr />
+<h2 class="fw-bold mb-3"><i class="bi bi-plus-circle text-success"></i> Nuevo Producto</h2>
 <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-6">
+    <div class="card shadow-sm border-0 rounded-4 p-4">
         <form asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-            <div class="form-group">
-                <label asp-for="NombreProducto" class="control-label"></label>
+            <div class="mb-3">
+                <label asp-for="NombreProducto" class="form-label fw-semibold"></label>
                 <input asp-for="NombreProducto" class="form-control" />
                 <span asp-validation-for="NombreProducto" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Descripcion" class="control-label"></label>
+            <div class="mb-3">
+                <label asp-for="Descripcion" class="form-label fw-semibold"></label>
                 <input asp-for="Descripcion" class="form-control" />
                 <span asp-validation-for="Descripcion" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Precio" class="control-label"></label>
+            <div class="mb-3">
+                <label asp-for="Precio" class="form-label fw-semibold"></label>
                 <input asp-for="Precio" class="form-control" />
                 <span asp-validation-for="Precio" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Imagen" class="control-label"></label>
+            <div class="mb-3">
+                <label asp-for="Imagen" class="form-label fw-semibold"></label>
                 <input asp-for="Imagen" class="form-control" />
                 <span asp-validation-for="Imagen" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Stock" class="control-label"></label>
+            <div class="mb-3">
+                <label asp-for="Stock" class="form-label fw-semibold"></label>
                 <input asp-for="Stock" class="form-control" />
                 <span asp-validation-for="Stock" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="CodigoProveedor" class="control-label"></label>
-                <input asp-for="CodigoProveedor" class="form-control" />
+            <div class="mb-3">
+                <label asp-for="CodigoProveedor" class="form-label fw-semibold"></label>
+                <select asp-for="CodigoProveedor" class="form-select" asp-items="ViewBag.CodigoProveedor"></select>
                 <span asp-validation-for="CodigoProveedor" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="CodigoProveedorNavigation" class="control-label"></label>
-                <input asp-for="CodigoProveedorNavigation" class="form-control" />
-                <span asp-validation-for="CodigoProveedorNavigation" class="text-danger"></span>
-            </div>
 
-            <div class="form-group">
-                <label asp-for="PedidosItems" class="control-label"></label>
-                <input asp-for="PedidosItems" class="form-control" />
-                <span asp-validation-for="PedidosItems" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+            <div class="mb-3">
+                <button type="submit" class="btn btn-success rounded-pill px-4"><i class="bi bi-check-lg"></i> Guardar</button>
             </div>
         </form>
     </div>
+    </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-secondary rounded-pill px-4"><i class="bi bi-arrow-left"></i> Volver</a>
 </div>

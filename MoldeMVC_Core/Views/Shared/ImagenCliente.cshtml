@@ -1,0 +1,18 @@
+@model MoldeMVC_Core.Models.Cliente
+
+@* ******************** Vista parcial: foto del cliente ********************
+   Las fotos están en wwwroot/img.
+   En la columna Foto de la tabla Clientes va solo el nombre del archivo.
+************************************************************************* *@
+@{
+    // Si en la base se guardó con carpeta (ej: ~/Imagenes/leche.jpg) se toma solo el nombre del archivo
+    var archivo = string.IsNullOrWhiteSpace(Model.Foto) ? "" : System.IO.Path.GetFileName(Model.Foto.Trim().Replace('\\', '/'));
+}
+@if (!string.IsNullOrEmpty(archivo))
+{
+    <img src="~/img/@archivo" alt="Foto de @Model.Nombre" style="max-width: 200px;" />
+}
+else
+{
+    <span>No tiene foto</span>
+}

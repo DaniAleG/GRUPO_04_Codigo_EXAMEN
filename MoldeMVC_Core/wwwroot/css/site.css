@@ -29,3 +29,284 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/******************** Ver Roles: botones cuadrados de acciones (llave, lápiz, papelera) ********************/
+.btn-accion {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+/******************** Dashboard de accesos: botón ON (verde) / OFF (gris) ********************/
+.btn-onoff {
+  --bs-btn-color: #6c757d;
+  --bs-btn-bg: #e9ecef;
+  --bs-btn-border-color: #dee2e6;
+  --bs-btn-hover-color: #495057;
+  --bs-btn-hover-bg: #dde1e5;
+  --bs-btn-hover-border-color: #ced4da;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #11998e;
+  --bs-btn-active-border-color: #11998e;
+  min-width: 56px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.btn-onoff::after {
+  content: "OFF";
+}
+
+.btn-check:checked + .btn-onoff {
+  color: #fff;
+  background-color: #11998e;
+  border-color: #11998e;
+}
+
+.btn-check:checked + .btn-onoff::after {
+  content: "ON";
+}
+
+/*************************************************************************************************
+   DISEÑO DEL ENUNCIADO: barra lateral azul (Tienda Virtual) + navbar blanco
+*************************************************************************************************/
+body.tv-body {
+  margin-bottom: 0;
+  font-family: "Nunito", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: #f8f9fc;
+  color: #5a5c69;
+}
+
+body.tv-body-login {
+  background-color: #fff;
+}
+
+.tv-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---------- Barra lateral ---------- */
+.tv-sidebar {
+  width: 14rem;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #4e73df;
+  background-image: linear-gradient(180deg, #4e73df 10%, #224abe 100%);
+  transition: width 0.2s ease;
+}
+
+.tv-sidebar .tv-brand {
+  height: 4.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1.5rem 1rem;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.05rem;
+  text-decoration: none;
+}
+
+.tv-sidebar .tv-brand i {
+  font-size: 2rem;
+  transform: rotate(-15deg);
+}
+
+.tv-sidebar hr {
+  margin: 0 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  opacity: 1;
+}
+
+.tv-sidebar .tv-nav .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.tv-sidebar .tv-nav .nav-link:hover {
+  color: #fff;
+}
+
+.tv-sidebar .tv-toggler {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 1rem auto;
+  border: 0;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.6);
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.tv-sidebar .tv-toggler:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.tv-sidebar .tv-card-info {
+  margin: 0 1rem 1rem;
+  padding: 1rem;
+  border-radius: 0.35rem;
+  font-size: 0.8rem;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.85);
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+/* Barra encogida (botón redondo o pantallas pequeñas) */
+.tv-sidebar.tv-encogida {
+  width: 6.5rem;
+}
+
+.tv-sidebar.tv-encogida .tv-texto {
+  display: none;
+}
+
+.tv-sidebar.tv-encogida .tv-nav .nav-link {
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.tv-sidebar.tv-encogida .tv-toggler i {
+  transform: rotate(180deg);
+}
+
+/* ---------- Contenido ---------- */
+.tv-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tv-topbar {
+  min-height: 4.375rem;
+  box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+}
+
+.tv-topbar .tv-links .nav-link {
+  font-weight: 600;
+  color: #5a5c69;
+}
+
+.tv-topbar .tv-links .nav-link:hover {
+  color: #4e73df;
+}
+
+.tv-main {
+  flex: 1;
+  padding-bottom: 1.5rem;
+}
+
+.tv-main-sin-sesion {
+  padding-top: 1.5rem;
+}
+
+.tv-body-login .tv-main {
+  padding-top: 1.5rem;
+}
+
+.tv-footer {
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #858796;
+  background-color: #fff;
+}
+
+/* ---------- Home sin sesión ---------- */
+.tv-banner {
+  width: 100%;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+}
+
+/* ---------- Login / Register ---------- */
+.tv-login h1 {
+  font-weight: 300;
+  color: #3a3b45;
+}
+
+.tv-login h2 {
+  font-weight: 300;
+  font-size: 1.4rem;
+  color: #5a5c69;
+}
+
+.tv-login .tv-otro-servicio {
+  border: 1px solid #e3e6f0;
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+}
+
+@media (max-width: 767.98px) {
+  .tv-sidebar {
+    width: 6.5rem;
+  }
+
+  .tv-sidebar .tv-texto {
+    display: none;
+  }
+
+  .tv-sidebar .tv-nav .nav-link {
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+}
+
+/* ---------- Ícono de los links hechos con Html.ActionLink ---------- */
+.tv-topbar .tv-icono-link {
+  color: #5a5c69;
+  padding-left: 0.5rem;
+}
+
+/* ---------- Carrito del Cliente (lado derecho del navbar) ---------- */
+.tv-carrito {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  color: #4e73df;
+  background-color: #eaecf4;
+}
+
+.tv-carrito-cantidad {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.35rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 1rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+  color: #fff;
+  background-color: #e74a3b;
+  border: 2px solid #fff;
+}
+
+/* Dashboard en solo lectura (accesos fijos) */
+.btn-check:disabled + .btn-onoff {
+  opacity: 0.85;
+  cursor: not-allowed;
+}

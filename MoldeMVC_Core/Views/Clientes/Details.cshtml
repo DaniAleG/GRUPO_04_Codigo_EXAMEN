@@ -1,14 +1,18 @@
 @model MoldeMVC_Core.Models.Cliente
 
 @{
+    //******************** Botones según los switches del rol (Ver Roles) ********************
+    var puedeEditar = await Permisos.TienePermisoAsync(User, "Clientes", "Actualizar");
+    //*****************************************************************************************
+}
+
+@{
     ViewData["Title"] = "Details";
 }
 
-<h1>Details</h1>
+<h2 class="fw-bold mb-3"><i class="bi bi-eye text-secondary"></i> Detalle de Cliente</h2>
 
-<div>
-    <h4>Cliente</h4>
-    <hr />
+<div class="card shadow-sm border-0 rounded-4 p-4 mb-3">
     <dl class="row">
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Nombre)
@@ -16,72 +20,55 @@
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.Nombre)
         </dd>
-    </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Direccion)
         </dt>
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.Direccion)
         </dd>
-    </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Ciudad)
         </dt>
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.Ciudad)
         </dd>
-    </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Provincia)
         </dt>
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.Provincia)
         </dd>
-    </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Telefono)
         </dt>
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.Telefono)
         </dd>
-    </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Cedula)
         </dt>
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.Cedula)
         </dd>
-    </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Pais)
         </dt>
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.Pais)
         </dd>
-    </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Foto)
         </dt>
         <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Foto)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IdIdentity)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IdIdentity)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Pedidos)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Pedidos)
+            @* Vista parcial de la foto del cliente *@
+            <partial name="ImagenCliente" model="Model" />
         </dd>
     </dl>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.ClienteId">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+<div class="d-flex gap-2">
+    @if (puedeEditar)
+    {
+        <a asp-action="Edit" asp-route-id="@Model?.ClienteId" class="btn btn-warning rounded-pill px-4"><i class="bi bi-pencil-square"></i> Editar</a>
+    }
+    <a asp-action="Index" class="btn btn-secondary rounded-pill px-4"><i class="bi bi-arrow-left"></i> Volver</a>
 </div>

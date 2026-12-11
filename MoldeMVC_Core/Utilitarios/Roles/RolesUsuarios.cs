@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Linq;
@@ -75,8 +75,6 @@ namespace MoldeMVC_Core.Utilitarios.Roles
             //******************************************************************************
 
             //******************** Permisos predeterminados de cada rol (examen actualizado) ********************
-            // root (SuperAdmin) NO tiene permisos de tablas: solo maneja Ver Roles y Registrar
-
             // El admin es el ÚNICO que hace el CRUD de Clientes, Proveedores y Productos
             // (también tiene Pedidos e Items para el CRUD de Pedidos de la Sección B)
             await AsignarPermisosSiNoTiene(roleManager, "Administrador", new[]
@@ -88,21 +86,47 @@ namespace MoldeMVC_Core.Utilitarios.Roles
                 "PedidosItems.Ver", "PedidosItems.Crear", "PedidosItems.Actualizar", "PedidosItems.Eliminar"
             });
 
-            // El rol Proveedor SOLO LISTA Proveedor y Productos
-            await AsignarPermisosSiNoTiene(roleManager, "Proveedor", new[]
-            {
-                "Proveedores.Ver",
-                "Productos.Ver"
-            });
+            //******************** Proveedor, Cliente y SuperAdmin: accesos FIJOS según el enunciado ********************
+            // Cada vez que arranca la aplicación se dejan EXACTAMENTE estos permisos
+            // (se quitan los que sobren y se agregan los que falten). Ellos no tienen dashboard ON/OFF.
+
+            // root (SuperAdmin) no tiene permisos de tablas: solo Ver Roles y Registrar
+            await FijarPermisos(roleManager, "SuperAdmin", Array.Empty<string>());
+
+            // El rol Proveedor SOLO LISTA Proveedores y Productos
+            await FijarPermisos(roleManager, "Proveedor", PermisosProveedor);
 
             // El rol Cliente SOLO LISTA Pedidos, PedidosItems y Productos
-            await AsignarPermisosSiNoTiene(roleManager, "Cliente", new[]
-            {
-                "Pedidos.Ver",
-                "PedidosItems.Ver",
-                "Productos.Ver"
-            });
+            await FijarPermisos(roleManager, "Cliente", PermisosCliente);
+            //**************************************************************************************************************
             //***************************************************************************************************
+        }
+
+        //******************** Accesos fijos (los usa también la pantalla Ver Roles -> llave) ********************
+        public static readonly string[] PermisosProveedor = { "Proveedores.Ver", "Productos.Ver" };
+        public static readonly string[] PermisosCliente = { "Pedidos.Ver", "PedidosItems.Ver", "Productos.Ver" };
+        //********************************************************************************************************
+
+        // Deja al rol EXACTAMENTE con estos permisos
+        private static async Task FijarPermisos(RoleManager<IdentityRole> roleManager, string nombreRol, string[] permisos)
+        {
+            var rol = await roleManager.FindByNameAsync(nombreRol);
+            if (rol == null) return;
+
+            var claims = await roleManager.GetClaimsAsync(rol);
+
+            foreach (var claim in claims.Where(c => c.Type == "Permission" && !permisos.Contains(c.Value)))
+            {
+                await roleManager.RemoveClaimAsync(rol, claim);
+            }
+
+            foreach (var permiso in permisos)
+            {
+                if (!claims.Any(c => c.Type == "Permission" && c.Value == permiso))
+                {
+                    await roleManager.AddClaimAsync(rol, new Claim("Permission", permiso));
+                }
+            }
         }
 
         // Solo siembra los permisos si el rol aún no tiene ninguno,

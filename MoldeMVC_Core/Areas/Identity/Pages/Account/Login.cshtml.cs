@@ -170,7 +170,11 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
                             //******************** Mensaje del log con el nombre del usuario ******************
                             _logger.LogInformation("El usuario {Usuario} inició sesión.", Input.UserName);
                             //*********************************************************************************
-                            return LocalRedirect(returnUrl);
+
+                            //******************** Después del login siempre se va al Inicio ******************
+                            //return LocalRedirect(returnUrl);
+                            return LocalRedirect(Url.Content("~/"));
+                            //*********************************************************************************
                         }
 
                         if (result.RequiresTwoFactor)
